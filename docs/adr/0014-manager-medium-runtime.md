@@ -13,3 +13,11 @@ Retain non-root UID/GID 10001, read-only filesystem support, no shell or package
 The public Chainguard Python image was considered but rejected because it moved to Python 3.15. A Debian base refresh was rejected because no replacement packages or new base digest were available for the reported findings.
 
 Publish and review an immutable manager digest before a manager-only GitOps pin. Rollout remains separate and requires approval for that exact candidate. Rollback is a reviewed revert of the manager digest pin; do not weaken authentication or scanner gates. No schema migration or state changes are needed. Provider outages and agent-review failures keep their existing behavior. Rebuilding the native wheel increases build time; no new recurring cloud resources are introduced.
+
+## December 2026 update
+
+Temporal 1.38.0 ships a wheel with Rustls 0.23.48 and zip 9.9.0. Use the
+hash-locked wheel directly and verify both versions in the installed runtime.
+This removes the custom Temporal build and its superseded lock file.
+The signed Wolfi package closure now supplies Python 3.14.11. Preserve the
+read-only smoke test and the full image scan with no severity exceptions.

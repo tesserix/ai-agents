@@ -16,7 +16,7 @@ def main() -> None:
         executable.unlink(missing_ok=True)
         executable.symlink_to("/usr/bin/python3.14")
     (venv / "pyvenv.cfg").write_text(
-        "home = /usr/bin\ninclude-system-site-packages = false\nversion = 3.14.8\n"
+        "home = /usr/bin\ninclude-system-site-packages = false\nversion = 3.14.11\n"
     )
 
 

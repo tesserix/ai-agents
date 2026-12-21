@@ -1,8 +1,7 @@
 # syntax=docker/dockerfile:1.18
 ARG BASE_IMAGE=ghcr.io/tesserix/base-python-adk-3.14:20261219@sha256:42011db2802a166f2a05a297977e73b0cd5fff329882aa9735a925a8f6cab2db
 ARG UV_IMAGE=ghcr.io/astral-sh/uv:0.12.5@sha256:e85be844203885286c60ffad8a858d48afb6c5a5c237ca0e67f12e74b8f174b1
-ARG MANAGER_PACKAGE_IMAGE=cgr.dev/chainguard/wolfi-base@sha256:256c88bb066424045021090932d50be93c8e3f2ce3586707702a401b146f3e43
-ARG RUST_IMAGE=rust:1.94-slim-trixie@sha256:cf09adf8c3ebaba10779e5c23ff7fe4df4cccdab8a91f199b0c142c53fef3e1a
+ARG MANAGER_PACKAGE_IMAGE=cgr.dev/chainguard/wolfi-base@sha256:08fde33c72c0d405d41a7176291e445d12572ce9adc8fe494aa0be6e92f826a5
 
 FROM ${UV_IMAGE} AS uv
 FROM ${BASE_IMAGE} AS builder
@@ -34,10 +33,7 @@ COPY --from=builder --chown=10001:10001 /opt/adk-venv /opt/adk-venv
 # Production only imports installed wheels; package installers are build-only.
 RUN apt-get update \
     && apt-get install --yes --no-install-recommends --only-upgrade \
-       libpcre2-8-0=10.46-1~deb13u3 \
-       libssl3t64=3.5.7-1~deb13u3 \
-       openssl=3.5.7-1~deb13u3 \
-       openssl-provider-legacy=3.5.7-1~deb13u3 \
+       libpcre2-8-0 libssl3t64 openssl openssl-provider-legacy \
     && rm -rf /var/lib/apt/lists/*
 RUN /opt/adk-venv/bin/python -m pip uninstall --yes setuptools pip \
     && /usr/local/bin/python -m pip uninstall --yes setuptools pip
@@ -62,26 +58,6 @@ ENTRYPOINT ["uvicorn", "orchestrator_agent.main:app", "--host", "0.0.0.0", "--po
 FROM runtime-base AS roamie-runtime
 ENTRYPOINT ["uvicorn", "roamie_agents.main:app", "--host", "0.0.0.0", "--port", "8080", "--no-access-log"]
 
-FROM ${RUST_IMAGE} AS manager-temporal-builder
-COPY --from=uv /uv /bin/uv
-RUN apt-get update \
-    && apt-get install --yes --no-install-recommends \
-       build-essential protobuf-compiler libprotobuf-dev pkg-config python3-dev \
-    && rm -rf /var/lib/apt/lists/*
-COPY docker/manager/build-requirements.txt /tmp/build-requirements.txt
-RUN uv venv --python /usr/bin/python3 /opt/build-tools \
-    && uv pip install --python /opt/build-tools/bin/python --require-hashes \
-       -r /tmp/build-requirements.txt
-ADD --checksum=sha256:6453cb20e18df485e16578b22c82a9c4bcb1cf7eedd94147dfd373551d80f5b6 \
-    https://files.pythonhosted.org/packages/13/85/9ece6f400552ed21951c8c5c534056e7d015cb065e3384470ec23ac24f28/temporalio-1.34.0.tar.gz /tmp/temporalio.tar.gz
-RUN mkdir /temporal-source && tar -xzf /tmp/temporalio.tar.gz --strip-components=1 -C /temporal-source
-COPY docker/manager/temporal-Cargo.lock /temporal-source/temporalio/bridge/Cargo.lock
-WORKDIR /temporal-source
-RUN --mount=type=cache,target=/usr/local/cargo/registry \
-    --mount=type=cache,target=/temporal-source/temporalio/bridge/target \
-    CARGO_BUILD_JOBS=2 /opt/build-tools/bin/maturin build --release --locked \
-    --interpreter /usr/bin/python3 --compatibility linux --out /wheels
-
 FROM ${MANAGER_PACKAGE_IMAGE} AS manager-os
 COPY docker/manager/runtime-packages.lock /tmp/runtime-packages.lock
 RUN mkdir -p /manager-root/etc/apk/keys \
@@ -91,10 +67,7 @@ RUN mkdir -p /manager-root/etc/apk/keys \
 
 FROM builder AS manager-files
 USER root
-COPY --from=manager-temporal-builder /wheels /tmp/temporal-wheels
-RUN uv pip install --python /opt/adk-venv/bin/python --no-deps --reinstall /tmp/temporal-wheels/*.whl \
-    && uv pip check --python /opt/adk-venv/bin/python \
-    && /opt/adk-venv/bin/python -m pip uninstall --yes setuptools pip
+RUN /opt/adk-venv/bin/python -m pip uninstall --yes setuptools pip
 COPY --from=manager-os /manager-root /manager-root
 COPY scripts/export_manager_runtime.py /tmp/export_manager_runtime.py
 RUN /usr/local/bin/python /tmp/export_manager_runtime.py
