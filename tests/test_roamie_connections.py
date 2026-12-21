@@ -19,18 +19,13 @@ def settings(**values):
     return Settings(delegation_key="d" * 32, api_key="a" * 32, **values)
 
 
-@pytest.mark.parametrize("platform", [False, True])
-async def test_roamie_model_uses_only_model_gateway_credential(platform):
+async def test_roamie_model_uses_only_model_gateway_credential():
     def reply(request):
-        if platform:
-            assert str(request.url) == "https://agentgateway.tesserix.app/v1/chat/completions"
-            body = json.loads(request.content)
-            assert body["model"] == "vertex-chat"
-            assert body["max_tokens"] == 2048
-            assert body["response_format"]["type"] == "json_schema"
-        else:
-            assert request.url.path == "/roamie/v1/chat/completions"
-            assert request.url.host == "ai-gateway.agentgateway-system.svc.cluster.local"
+        assert str(request.url) == "https://agentgateway.tesserix.app/v1/chat/completions"
+        body = json.loads(request.content)
+        assert body["model"] == "vertex-chat"
+        assert body["max_tokens"] == 2048
+        assert body["response_format"]["type"] == "json_schema"
         assert request.headers["authorization"] == "Bearer workload-token"
         return httpx.Response(
             200,
@@ -47,8 +42,7 @@ async def test_roamie_model_uses_only_model_gateway_credential(platform):
             },
         )
 
-    overrides = {"gateway_base_url": "https://agentgateway.tesserix.app/v1"} if platform else {}
-    config = settings(mcp_schema_digest="1" * 64, **overrides)
+    config = settings(mcp_schema_digest="1" * 64)
     assert GatewaySecrets(config).secret("other") is None
     tokens = WorkloadTokens(
         agent="roamie-trip-manager",
@@ -67,7 +61,7 @@ async def test_roamie_model_uses_only_model_gateway_credential(platform):
         result = await provider.complete(
             ModelRequest(
                 model="roamie-auto",
-                output_schema={"type": "object", "properties": {}} if platform else None,
+                output_schema={"type": "object", "properties": {}},
                 messages=(Message(role="user", content=[TextPart(text="Plan")]),),
             )
         )
@@ -169,6 +163,7 @@ async def test_adk_mcp_session_discovers_and_calls_only_pinned_gateway_tool(
         "https://agentgateway.tesserix.app.example.org/v1",
         "http://agentgateway.tesserix.app/v1",
         "http://ai-gateway.agentgateway-system.svc.cluster.local:8080/v1",
+        "http://ai-gateway.agentgateway-system.svc.cluster.local:8080/roamie/v1",
         "http://ai-gateway.agentgateway-system.svc.cluster.local:8080/roamie/v1?key=secret",
     ],
 )
