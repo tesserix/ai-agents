@@ -235,10 +235,10 @@ jobs:
               *) deploy_key="${REGISTRY_DEPLOY_KEY}" ;;
             esac
             publish_http_code=$(curl --silent --show-error \
-              --retry 3 --retry-all-errors --max-time 30 \
+              --retry 3 --retry-all-errors --connect-timeout 5 --max-time 30 \
               -H "User-Agent: Tesserix-Agent-Publisher/1.0 (+https://github.com/tesserix/ai-agents)" \
               -H "Accept: application/json" \
-              -H "X-GitHub-OIDC-Token: Bearer ${github_oidc_token}" \
+              -H "Authorization: Bearer ${github_oidc_token}" \
               -H "X-Agentic-Registry-Deploy-Key: ${deploy_key}" \
               -H "Content-Type: application/yaml" \
               --data-binary "@${manifest}" \
