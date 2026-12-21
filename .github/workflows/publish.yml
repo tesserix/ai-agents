@@ -190,7 +190,7 @@ jobs:
           PUBLISH_ROAMIE: ${{ needs.roamie-release.outputs.release }}
           REGISTRY_ROAMIE_DEPLOY_KEY: ${{ secrets.AGENTIC_REGISTRY_ROAMIE_DEPLOY_KEY }}
           REGISTRY_SRE_DEPLOY_KEY: ${{ secrets.AGENTIC_REGISTRY_SRE_DEPLOY_KEY }}
-          REGISTRY_PUBLISH_URL: https://publish-aregistry.tesserix.app/v0/apply
+          REGISTRY_PUBLISH_URL: https://publish-aregistry.tesserix.app:8443/v0/apply
         run: |
           set -eu
           valid_deploy_key() {
