@@ -14,7 +14,7 @@ can get wrong.
 Start from the base image, not from `python:3.14`:
 
 ```dockerfile
-FROM ghcr.io/tesserix/base-python-adk-3.14:20260904@sha256:4e38ff684b5c9936b855cac13aa71db619de23bca6d379d01e6156c4f402a56b
+FROM ghcr.io/tesserix/base-python-adk-3.14:20261221@sha256:e568af865b7213021532c1ed03f9ffc49a83ff5668e9d38a6f5f851cd96d6f6f
 ```
 
 The ADK is private and pre-1.0. It is preinstalled in `/opt/adk-venv`, which is
