@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.18
-ARG BASE_IMAGE=ghcr.io/tesserix/base-python-adk-3.14:20260926@sha256:14ec2e75d17a4207d1ae9d2600f3c33a609db33e9833c6be993ecc1525be56c9
+ARG BASE_IMAGE=ghcr.io/tesserix/base-python-adk-3.14:20261219@sha256:42011db2802a166f2a05a297977e73b0cd5fff329882aa9735a925a8f6cab2db
 ARG UV_IMAGE=ghcr.io/astral-sh/uv:0.12.5@sha256:e85be844203885286c60ffad8a858d48afb6c5a5c237ca0e67f12e74b8f174b1
 ARG MANAGER_PACKAGE_IMAGE=cgr.dev/chainguard/wolfi-base@sha256:256c88bb066424045021090932d50be93c8e3f2ce3586707702a401b146f3e43
 ARG RUST_IMAGE=rust:1.94-slim-trixie@sha256:cf09adf8c3ebaba10779e5c23ff7fe4df4cccdab8a91f199b0c142c53fef3e1a
