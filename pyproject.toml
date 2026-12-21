@@ -85,5 +85,5 @@ fail_under = 90
 show_missing = true
 
 [tool.uv]
-# google-adk 2.11 in the ADK base requires <=1.42.1. Remove when its cap lifts.
-constraint-dependencies = ["opentelemetry-api<=1.42.1", "opentelemetry-sdk<=1.42.1"]
+# Match the newest version supported by google-adk 2.17.1 in the ADK image.
+constraint-dependencies = ["opentelemetry-api==1.45.2", "opentelemetry-sdk==1.45.2"]
