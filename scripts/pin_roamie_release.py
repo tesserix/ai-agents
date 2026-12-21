@@ -47,7 +47,13 @@ def main() -> None:
             if document["metadata"]["name"] == "roamie-trip-manager-agent"
             else "ai-agents-roamie"
         )
-        document["spec"]["runtime"]["image"] = images[name]
+        # Registry versions are immutable even when only the runtime image changes.
+        image = images[name]
+        digest = image.rsplit(":", 1)[1]
+        metadata = document["metadata"]
+        version = metadata["tag"].split("-image.", 1)[0]
+        metadata["tag"] = f"{version}-image.{digest[:16]}"
+        document["spec"]["runtime"]["image"] = image
         path.write_text(yaml.safe_dump(document, sort_keys=False))
     print("Pinned Roamie registry manifests to the images from this workflow commit.")
 
