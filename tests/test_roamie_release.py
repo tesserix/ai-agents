@@ -32,3 +32,29 @@ def test_missing_digest_prevents_registry_publication():
     ) as client:
         with pytest.raises(ValueError, match="invalid image digest"):
             module.resolve(client, "ai-agents-roamie", "abcdef0123", "github-secret")
+
+
+def test_candidate_tags_follow_the_pinned_image_without_changing_skill_versions(
+    tmp_path, monkeypatch
+):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("GITHUB_SHA", "abcdef0123")
+    monkeypatch.setenv("GHCR_READ_TOKEN", "fixture")
+    folder = tmp_path / "registry/roamie"
+    folder.mkdir(parents=True)
+    path = folder / "agent.yaml"
+    source = """metadata: {name: roamie-activities-agent, tag: 1.1.10}
+spec: {runtime: {}, skills: [{ref: activities, version: 1.1.10}]}
+"""
+    tags = []
+    for digit in ("a", "a", "b"):
+        path.write_text(source)
+        image = "ghcr.io/tesserix/ai-agents-roamie@sha256:" + digit * 64
+        monkeypatch.setattr(module, "resolve", lambda *args, value=image: value)
+        module.main()
+        document = module.yaml.safe_load(path.read_text())
+        assert document["spec"]["runtime"]["image"] == image
+        assert document["spec"]["skills"][0]["version"] == "1.1.10"
+        tags.append(document["metadata"]["tag"])
+    assert tags[0] == tags[1] != tags[2]
+    assert tags[0] == "1.1.10-image." + "a" * 16
