@@ -186,10 +186,10 @@ jobs:
         run: uv run --no-sync python scripts/pin_roamie_release.py
       - name: Publish reviewed Agent manifests
         env:
-          REGISTRY_DEPLOY_KEY: ${{ secrets.AGENTIC_REGISTRY_DEPLOY_KEY }}
+          REGISTRY_DEPLOY_KEY: ${{ secrets.MUMBAI_REGISTRY_KORA_DEPLOY_KEY }}
           PUBLISH_ROAMIE: ${{ needs.roamie-release.outputs.release }}
-          REGISTRY_ROAMIE_DEPLOY_KEY: ${{ secrets.AGENTIC_REGISTRY_ROAMIE_DEPLOY_KEY }}
-          REGISTRY_SRE_DEPLOY_KEY: ${{ secrets.AGENTIC_REGISTRY_SRE_DEPLOY_KEY }}
+          REGISTRY_ROAMIE_DEPLOY_KEY: ${{ secrets.MUMBAI_REGISTRY_ROAMIE_DEPLOY_KEY }}
+          REGISTRY_SRE_DEPLOY_KEY: ${{ secrets.MUMBAI_REGISTRY_SRE_DEPLOY_KEY }}
           REGISTRY_PUBLISH_URL: https://publish-aregistry.tesserix.app:8443/v0/apply
         run: |
           set -eu
