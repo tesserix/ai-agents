@@ -12,12 +12,8 @@ from tesserix_adk.tools import Credential, CredentialBroker, CredentialRequest
 from roamie_agents.base import Contract
 
 PLATFORM_MODEL_URL = "https://agentgateway.tesserix.app/v1"
-ZITADEL_ENDPOINT = "https://auth.tesserix.app/oauth/v2/token"
-PROJECT_ID = "387190457387450503"
-SCOPE = (
-    f"openid profile urn:zitadel:iam:org:project:id:{PROJECT_ID}:aud "
-    "urn:zitadel:iam:org:projects:roles"
-)
+COGNITO_ENDPOINT = "https://tesserix-platform-agents.auth.ap-south-1.amazoncognito.com/oauth2/token"
+SCOPE = "agentgateway/invoke"
 
 
 class OAuthClient(Contract):
@@ -72,7 +68,7 @@ class WorkloadTokens:
         ):
             raise ValueError("workload credential audience mismatch")
         response = await self._http.post(
-            ZITADEL_ENDPOINT,
+            COGNITO_ENDPOINT,
             auth=httpx.BasicAuth(
                 self._client.client_id, self._client.client_secret.get_secret_value()
             ),

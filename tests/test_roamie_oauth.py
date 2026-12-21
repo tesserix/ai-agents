@@ -14,8 +14,12 @@ async def test_concurrent_calls_refresh_once_before_expiry_and_keep_agent_identi
 
     def issue(request):
         calls.append(request)
-        assert request.url == "https://auth.tesserix.app/oauth/v2/token"
+        assert (
+            request.url
+            == "https://tesserix-platform-agents.auth.ap-south-1.amazoncognito.com/oauth2/token"
+        )
         assert b"grant_type=client_credentials" in request.content
+        assert b"scope=agentgateway%2Finvoke" in request.content
         return httpx.Response(
             200,
             json={"access_token": f"token-{len(calls)}", "expires_in": 120, "token_type": "Bearer"},
