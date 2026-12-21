@@ -4,7 +4,7 @@ from urllib.parse import urlsplit
 from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from roamie_agents.oauth import OAuthClient
+from roamie_agents.oauth import PLATFORM_MODEL_URL, OAuthClient
 
 
 class Settings(BaseSettings):
@@ -35,8 +35,9 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def gateway_only(self) -> Self:
-        if self.gateway_base_url != (
-            "http://ai-gateway.agentgateway-system.svc.cluster.local:8080/roamie/v1"
+        if self.gateway_base_url not in (
+            PLATFORM_MODEL_URL,
+            "http://ai-gateway.agentgateway-system.svc.cluster.local:8080/roamie/v1",
         ):
             raise ValueError("Roamie model requests must use Agent Gateway")
         origin = urlsplit(self.mcp_gateway_origin)
