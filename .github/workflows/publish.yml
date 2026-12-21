@@ -239,6 +239,7 @@ jobs:
               -H "User-Agent: Tesserix-Agent-Publisher/1.0 (+https://github.com/tesserix/ai-agents)" \
               -H "Accept: application/json" \
               -H "Authorization: Bearer ${github_oidc_token}" \
+              -H "X-Publisher-Event: ${GITHUB_EVENT_NAME}" \
               -H "X-Agentic-Registry-Deploy-Key: ${deploy_key}" \
               -H "Content-Type: application/yaml" \
               --data-binary "@${manifest}" \

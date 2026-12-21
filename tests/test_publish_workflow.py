@@ -119,6 +119,7 @@ def test_registry_publish_uses_repository_bound_oidc_route():
     assert "ACTIONS_ID_TOKEN_REQUEST_TOKEN" in script
     assert "audience=agentregistry-publisher.tesserix.app" in script
     assert "Authorization: Bearer ${github_oidc_token}" in script
+    assert "X-Publisher-Event: ${GITHUB_EVENT_NAME}" in script
     assert "X-GitHub-OIDC-Token" not in script
     assert "--connect-timeout 5" in script
     assert '"${REGISTRY_PUBLISH_URL}"' in script
