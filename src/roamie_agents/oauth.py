@@ -1,4 +1,5 @@
 import asyncio
+import json
 import time
 from collections.abc import Callable
 
@@ -10,6 +11,7 @@ from tesserix_adk.tools import Credential, CredentialBroker, CredentialRequest
 
 from roamie_agents.base import Contract
 
+PLATFORM_MODEL_URL = "https://agentgateway.tesserix.app/v1"
 ZITADEL_ENDPOINT = "https://auth.tesserix.app/oauth/v2/token"
 PROJECT_ID = "387190457387450503"
 SCOPE = (
@@ -125,6 +127,18 @@ class GatewayTransport(httpx.AsyncBaseTransport):
             self._origin.port,
         ):
             raise ValueError("gateway credential destination mismatch")
+        if self._origin == httpx.URL(PLATFORM_MODEL_URL):
+            if request.method != "POST" or request.url != httpx.URL(
+                PLATFORM_MODEL_URL + "/chat/completions"
+            ):
+                raise ValueError("invalid platform model path")
+            # The ADK emits a logical agent model and no output budget.
+            body = json.loads(await request.aread())
+            if body.get("model") != "roamie-auto":
+                raise ValueError("unexpected Roamie model")
+            body["model"] = "vertex-chat"
+            body.setdefault("max_tokens", 2048)
+            request = httpx.Request("POST", request.url, json=body, extensions=request.extensions)
         request.headers["Authorization"] = "Bearer " + await self._tokens.token()
         return await self._transport.handle_async_request(request)
 

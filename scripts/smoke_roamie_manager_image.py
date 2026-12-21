@@ -43,8 +43,10 @@ def check_runtime() -> None:
         raise RuntimeError("bundled installer must be build-only")
     bridge = Path("/opt/adk-venv/lib/python3.14/site-packages/temporalio/bridge")
     packages = tomllib.loads((bridge / "Cargo.lock").read_text())["package"]
-    if [package["version"] for package in packages if package["name"] == "rustls"] != ["0.23.45"]:
+    if [package["version"] for package in packages if package["name"] == "rustls"] != ["0.23.48"]:
         raise RuntimeError("Temporal native dependency inventory must contain patched rustls")
+    if [package["version"] for package in packages if package["name"] == "zip"] != ["9.9.0"]:
+        raise RuntimeError("Temporal native dependency inventory must contain patched zip")
     Runtime(telemetry=TelemetryConfig())
     if not ssl.create_default_context().get_ca_certs():
         raise RuntimeError("TLS trust store is missing")

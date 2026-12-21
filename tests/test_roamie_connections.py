@@ -19,10 +19,18 @@ def settings(**values):
     return Settings(delegation_key="d" * 32, api_key="a" * 32, **values)
 
 
-async def test_roamie_model_uses_only_model_gateway_credential():
+@pytest.mark.parametrize("platform", [False, True])
+async def test_roamie_model_uses_only_model_gateway_credential(platform):
     def reply(request):
-        assert request.url.path == "/roamie/v1/chat/completions"
-        assert request.url.host == "ai-gateway.agentgateway-system.svc.cluster.local"
+        if platform:
+            assert str(request.url) == "https://agentgateway.tesserix.app/v1/chat/completions"
+            body = json.loads(request.content)
+            assert body["model"] == "vertex-chat"
+            assert body["max_tokens"] == 2048
+            assert body["response_format"]["type"] == "json_schema"
+        else:
+            assert request.url.path == "/roamie/v1/chat/completions"
+            assert request.url.host == "ai-gateway.agentgateway-system.svc.cluster.local"
         assert request.headers["authorization"] == "Bearer workload-token"
         return httpx.Response(
             200,
@@ -39,7 +47,8 @@ async def test_roamie_model_uses_only_model_gateway_credential():
             },
         )
 
-    config = settings(mcp_schema_digest="1" * 64)
+    overrides = {"gateway_base_url": "https://agentgateway.tesserix.app/v1"} if platform else {}
+    config = settings(mcp_schema_digest="1" * 64, **overrides)
     assert GatewaySecrets(config).secret("other") is None
     tokens = WorkloadTokens(
         agent="roamie-trip-manager",
@@ -58,6 +67,7 @@ async def test_roamie_model_uses_only_model_gateway_credential():
         result = await provider.complete(
             ModelRequest(
                 model="roamie-auto",
+                output_schema={"type": "object", "properties": {}} if platform else None,
                 messages=(Message(role="user", content=[TextPart(text="Plan")]),),
             )
         )
@@ -155,6 +165,9 @@ async def test_adk_mcp_session_discovers_and_calls_only_pinned_gateway_tool(
         "https://aiplatform.googleapis.com/v1",
         "https://generativelanguage.googleapis.com/v1beta",
         "https://api.openai.com/v1",
+        "https://agentgateway.tesserix.app/v1?override=true",
+        "https://agentgateway.tesserix.app.example.org/v1",
+        "http://agentgateway.tesserix.app/v1",
         "http://ai-gateway.agentgateway-system.svc.cluster.local:8080/v1",
         "http://ai-gateway.agentgateway-system.svc.cluster.local:8080/roamie/v1?key=secret",
     ],

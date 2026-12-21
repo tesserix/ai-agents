@@ -3,8 +3,8 @@ from pathlib import Path
 import yaml
 
 ADK_BASE = (
-    "ghcr.io/tesserix/base-python-adk-3.14:20260926"
-    "@sha256:14ec2e75d17a4207d1ae9d2600f3c33a609db33e9833c6be993ecc1525be56c9"
+    "ghcr.io/tesserix/base-python-adk-3.14:20261219"
+    "@sha256:42011db2802a166f2a05a297977e73b0cd5fff329882aa9735a925a8f6cab2db"
 )
 WORKFLOWS_REVISION = "57cebb53e06629dab4fe88268810360623a19e0f"
 
