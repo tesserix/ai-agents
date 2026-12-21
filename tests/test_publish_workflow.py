@@ -5,8 +5,8 @@ import yaml
 
 PUBLISH_WORKFLOW = Path(__file__).parents[1] / ".github" / "workflows" / "publish.yml"
 ADK_BASE = (
-    "ghcr.io/tesserix/base-python-adk-3.14:20261219"
-    "@sha256:42011db2802a166f2a05a297977e73b0cd5fff329882aa9735a925a8f6cab2db"
+    "ghcr.io/tesserix/base-python-adk-3.14:20261221"
+    "@sha256:e568af865b7213021532c1ed03f9ffc49a83ff5668e9d38a6f5f851cd96d6f6f"
 )
 
 
