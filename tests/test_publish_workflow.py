@@ -111,14 +111,16 @@ def test_registry_publish_uses_repository_bound_oidc_route():
         step for step in job["steps"] if step.get("name") == "Publish reviewed Agent manifests"
     )
     assert publish["env"]["REGISTRY_PUBLISH_URL"] == (
-        "https://publish-aregistry.tesserix.app/v0/apply"
+        "https://publish-aregistry.tesserix.app:8443/v0/apply"
     )
 
     script = publish["run"]
     assert "ACTIONS_ID_TOKEN_REQUEST_URL" in script
     assert "ACTIONS_ID_TOKEN_REQUEST_TOKEN" in script
     assert "audience=agentregistry-publisher.tesserix.app" in script
-    assert "X-GitHub-OIDC-Token: Bearer ${github_oidc_token}" in script
+    assert "Authorization: Bearer ${github_oidc_token}" in script
+    assert "X-GitHub-OIDC-Token" not in script
+    assert "--connect-timeout 5" in script
     assert '"${REGISTRY_PUBLISH_URL}"' in script
     assert "https://aregistry.tesserix.app/v0/apply" not in script
 
@@ -169,8 +171,9 @@ def test_sre_publication_uses_a_separate_tenant_scoped_deploy_key() -> None:
         step for step in job["steps"] if step.get("name") == "Publish reviewed Agent manifests"
     )
 
+    assert publish["env"]["REGISTRY_DEPLOY_KEY"] == "${{ secrets.MUMBAI_REGISTRY_KORA_DEPLOY_KEY }}"
     assert publish["env"]["REGISTRY_SRE_DEPLOY_KEY"] == (
-        "${{ secrets.AGENTIC_REGISTRY_SRE_DEPLOY_KEY }}"
+        "${{ secrets.MUMBAI_REGISTRY_SRE_DEPLOY_KEY }}"
     )
     script = publish["run"]
     assert (
@@ -182,7 +185,7 @@ def test_sre_publication_uses_a_separate_tenant_scoped_deploy_key() -> None:
 
 def test_roamie_publication_has_a_separate_tenant_key():
     workflow = PUBLISH_WORKFLOW.read_text()
-    assert "AGENTIC_REGISTRY_ROAMIE_DEPLOY_KEY" in workflow
+    assert "MUMBAI_REGISTRY_ROAMIE_DEPLOY_KEY" in workflow
     assert "registry/roamie/skills/*.yaml" in workflow
     assert "inputs.publish_roamie" in workflow
 

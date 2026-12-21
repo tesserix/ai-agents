@@ -188,15 +188,13 @@ See [architecture, limits and deployment evidence](adr/0013-weather-provider.md)
 
 ## Shared platform inference
 
-Once the platform gateway has passed authenticated acceptance, set
-`ROAMIE_MANAGER_GATEWAY_BASE_URL` and `ROAMIE_AGENTS_GATEWAY_BASE_URL` to
-`https://agentgateway.tesserix.app/v1` in the consuming deployment. Leave
-the model set to `roamie-auto`. Only for this exact HTTPS endpoint the
-transport maps that logical model to `vertex-chat` in Mumbai and supplies
-a default 2048-token output limit. Configure a distinct allowlisted OAuth
-machine client for every agent in each environment. Never share credentials
-across products. MCP and A2A origins remain separate.
+The only model base is `https://agentgateway.tesserix.app/v1`.
+Roamie maps `roamie-auto` to `vertex-chat` in Mumbai and requests a default
+2048-token budget. Use a separate Platform Cognito client per workload.
+The client_credentials flow uses only agentgateway/invoke. Credentials live
+in Platform Secrets Manager under platform/agents/production/ followed by the
+agent name. Only supply the credentials needed by the deployed process.
+MCP and A2A origins are separate. Never send a model token to either.
 
-The platform gateway is owned by aws-foundation in account 916521377677.
-Product stacks must not create or stop it. The previous mesh origin remains
-the default while the central issuer and model routes await acceptance.
+The gateway belongs to the Platform account 916521377677. Product stacks
+must not create or stop it.

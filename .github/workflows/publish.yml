@@ -186,11 +186,11 @@ jobs:
         run: uv run --no-sync python scripts/pin_roamie_release.py
       - name: Publish reviewed Agent manifests
         env:
-          REGISTRY_DEPLOY_KEY: ${{ secrets.AGENTIC_REGISTRY_DEPLOY_KEY }}
+          REGISTRY_DEPLOY_KEY: ${{ secrets.MUMBAI_REGISTRY_KORA_DEPLOY_KEY }}
           PUBLISH_ROAMIE: ${{ needs.roamie-release.outputs.release }}
-          REGISTRY_ROAMIE_DEPLOY_KEY: ${{ secrets.AGENTIC_REGISTRY_ROAMIE_DEPLOY_KEY }}
-          REGISTRY_SRE_DEPLOY_KEY: ${{ secrets.AGENTIC_REGISTRY_SRE_DEPLOY_KEY }}
-          REGISTRY_PUBLISH_URL: https://publish-aregistry.tesserix.app/v0/apply
+          REGISTRY_ROAMIE_DEPLOY_KEY: ${{ secrets.MUMBAI_REGISTRY_ROAMIE_DEPLOY_KEY }}
+          REGISTRY_SRE_DEPLOY_KEY: ${{ secrets.MUMBAI_REGISTRY_SRE_DEPLOY_KEY }}
+          REGISTRY_PUBLISH_URL: https://publish-aregistry.tesserix.app:8443/v0/apply
         run: |
           set -eu
           valid_deploy_key() {
@@ -235,10 +235,10 @@ jobs:
               *) deploy_key="${REGISTRY_DEPLOY_KEY}" ;;
             esac
             publish_http_code=$(curl --silent --show-error \
-              --retry 3 --retry-all-errors --max-time 30 \
+              --retry 3 --retry-all-errors --connect-timeout 5 --max-time 30 \
               -H "User-Agent: Tesserix-Agent-Publisher/1.0 (+https://github.com/tesserix/ai-agents)" \
               -H "Accept: application/json" \
-              -H "X-GitHub-OIDC-Token: Bearer ${github_oidc_token}" \
+              -H "Authorization: Bearer ${github_oidc_token}" \
               -H "X-Agentic-Registry-Deploy-Key: ${deploy_key}" \
               -H "Content-Type: application/yaml" \
               --data-binary "@${manifest}" \
